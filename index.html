@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ściąga: Hiszpański – Powtórka do sprawdzianu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Pasek przewijania dla tabeli i filtrów na telefonie */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    mark.search-hl {
+      background-color: #fde047;
+      color: #111827;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .dark mark.search-hl {
+      background-color: #facc15;
+      color: #090d16;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- Górny przypięty pasek sterowania -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-5">
+      <!-- Wiersz 1: Tytuł + szybkie akcje -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500 text-white font-extrabold text-xs shrink-0 shadow-sm">ES</span>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
+            Karta Powtórkowa: Hiszpański
+          </h1>
+          <span id="matchCounter" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 shrink-0"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Tryb ultra-kompaktowy -->
+          <button id="compactToggle" type="button" title="Przełącz gęstość tekstu (tryb kieszonkowy)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1">
+            <span>🔍</span>
+            <span class="hidden sm:inline">Kompakt</span>
+          </button>
+
+          <!-- Zwiń / Rozwiń wszystkie -->
+          <button id="toggleAllBtn" type="button" title="Zwiń lub rozwiń wszystkie działy"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            Zwiń wszystko
+          </button>
+
+          <!-- Tryb ciemny -->
+          <button id="themeToggle" type="button" title="Tryb jasny / ciemny"
+            class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition text-sm leading-none">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Wiersz 2: Natychmiastowa wyszukiwarka -->
+      <div class="relative mb-2">
+        <input id="searchInput" type="search" autocomplete="off"
+          placeholder="Szukaj reguły, końcówki, wyjątku lub słówka (np. hecho, tú, Subjuntivo, bañador, basura)..."
+          class="w-full pl-9 pr-16 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white dark:focus:bg-slate-800 transition placeholder:text-slate-400" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        </svg>
+        <button id="clearSearchBtn" type="button"
+          class="hidden absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600">
+          Wyczyść
+        </button>
+      </div>
+
+      <!-- Wiersz 3: Pigułki filtrów działów -->
+      <nav aria-label="Filtry działów" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-filter="all" class="filter-pill active-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-amber-500 text-white shadow-sm">
+          Wszystko (6)
+        </button>
+        <button type="button" data-filter="pasados" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          1. Czasy przeszłe
+        </button>
+        <button type="button" data-filter="imperativo" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          2. Imperativo
+        </button>
+        <button type="button" data-filter="subjuntivo" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          3. Subjuntivo
+        </button>
+        <button type="button" data-filter="vocab168" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          4. Słownictwo 1/168
+        </button>
+        <button type="button" data-filter="vocab174" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          5. Słownictwo 3.2/174
+        </button>
+        <button type="button" data-filter="medioambiente" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+          6. Rady: Środowisko (5/175)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Główny kontener z kartami działów -->
+  <main id="contentContainer" class="max-w-5xl mx-auto px-3 py-4 sm:px-5 space-y-3.5 text-xs sm:text-sm leading-relaxed">
+
+    <!-- Komunikat gdy wyszukiwarka nic nie znajdzie -->
+    <div id="emptyState" class="hidden text-center py-10 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <p class="text-base font-bold mb-1">Brak wyników dla podanej frazy</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Spróbuj wpisać inną końcówkę, bezokolicznik lub polskie znaczenie.</p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 1. CZASY PRZESZŁE                                                   -->
+    <!-- =================================================================== -->
+    <section data-section="pasados" class="topic-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button type="button" class="section-header w-full flex items-center justify-between px-4 py-3 bg-indigo-50/80 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50 text-left">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono font-bold text-xs">1</span>
+          <h2 class="font-extrabold text-indigo-950 dark:text-indigo-200 text-sm sm:text-base">
+            Czasy przeszłe: Pretérito Perfecto, Pretérito Imperfecto, Pretérito Indefinido
+          </h2>
+        </div>
+        <span class="chevron text-indigo-600 dark:text-indigo-300 font-bold text-xs transition-transform">▼</span>
+      </button>
+
+      <div class="section-body p-3 sm:p-4 space-y-3">
+        <!-- Tabela porównawcza -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs uppercase tracking-wider">
+                <th class="p-2.5 border-b border-slate-200 dark:border-slate-700 w-28">Kryterium</th>
+                <th class="p-2.5 border-b border-slate-200 dark:border-slate-700 text-indigo-700 dark:text-indigo-300">Pretérito Perfecto</th>
+                <th class="p-2.5 border-b border-slate-200 dark:border-slate-700 text-sky-700 dark:text-sky-300">Pretérito Imperfecto</th>
+                <th class="p-2.5 border-b border-slate-200 dark:border-slate-700 text-purple-700 dark:text-purple-300">Pretérito Indefinido</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr class="searchable-item align-top">
+                <td class="p-2.5 font-bold bg-slate-50/70 dark:bg-slate-800/40">Budowa (Formas)</td>
+                <td class="p-2.5">
+                  <strong>haber</strong> (<span class="font-mono text-indigo-700 dark:text-indigo-300">he, has, ha, hemos, habéis, han</span>) + <strong>participio</strong> (<span class="font-mono">-ado</span> dla -ar / <span class="font-mono">-ido</span> dla -er/-ir)
+                </td>
+                <td class="p-2.5">
+                  <strong>-ar:</strong> <span class="font-mono text-sky-700 dark:text-sky-300">-aba, -abas, -aba, -ábamos, -abais, -aban</span><br>
+                  <strong>-er/-ir:</strong> <span class="font-mono text-sky-700 dark:text-sky-300">-ía, -ías, -ía, -íamos, -íais, -ían</span>
+                </td>
+                <td class="p-2.5">
+                  <strong>-ar:</strong> <span class="font-mono text-purple-700 dark:text-purple-300">-é, -aste, -ó, -amos, -asteis, -aron</span><br>
+                  <strong>-er/-ir:</strong> <span class="font-mono text-purple-700 dark:text-purple-300">-í, -iste, -ió, -imos, -isteis, -ieron</span>
+                </td>
+              </tr>
+              <tr class="searchable-item align-top">
+                <td class="p-2.5 font-bold bg-slate-50/70 dark:bg-slate-800/40">Użycie (Uso)</td>
+                <td class="p-2.5">
+                  Czynność przeszła powiązana z teraźniejszością lub w nieokreślonym / otwartym przedziale czasu (np. dzisiaj, w tym tygodniu).
+                </td>
+                <td class="p-2.5">
+                  Tło wydarzeń, nawyki i powtarzające się czynności w przeszłości, opisy w przeszłości, wiek i pogoda.
+                </td>
+                <td class="p-2.5">
+                  Czynność zakończona w zamkniętym, konkretnym odcinku czasu w przeszłości (np. wczoraj, zeszłego lata).
+                </td>
+              </tr>
+              <tr class="searchable-item align-top">
+                <td class="p-2.5 font-bold bg-slate-50/70 dark:bg-slate-800/40">Marcadores temporales</td>
+                <td class="p-2.5 font-mono text-[11px] sm:text-xs text-indigo-800 dark:text-indigo-200">
+                  hoy, esta mañana / semana / tarde, ya, todavía no, alguna vez, nunca
+                </td>
+                <td class="p-2.5 font-mono text-[11px] sm:text-xs text-sky-800 dark:text-sky-200">
+                  siempre, a menudo, todos los días, de niño/a, antes, mientras
+                </td>
+                <td class="p-2.5 font-mono text-[11px] sm:text-xs text-purple-800 dark:text-purple-200">
+                  ayer, anoche, el otro día, la semana pasada, en 2020, hace dos días
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bloki nieregularności -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <div class="searchable-item p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+            <h3 class="font-bold text-indigo-900 dark:text-indigo-200 mb-1">Nieregularny participio (Perfecto)</h3>
+            <p class="font-mono text-xs leading-relaxed">
+              hacer → <strong>hecho</strong> · decir → <strong>dicho</strong> · ver → <strong>visto</strong> · escribir → <strong>escrito</strong> · abrir → <strong>abierto</strong> · volver → <strong>vuelto</strong> · poner → <strong>puesto</strong> · romper → <strong>roto</strong>
+            </p>
+          </div>
+
+          <div class="searchable-item p-3 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/50">
+            <h3 class="font-bold text-sky-900 dark:text-sky-200 mb-1">Tylko 3 nieregularne w Imperfecto</h3>
+            <ul class="font-mono text-xs space-y-0.5">
+              <li><strong>ir:</strong> iba, ibas, iba, íbamos, ibais, iban</li>
+              <li><strong>ser:</strong> era, eras, era, éramos, erais, eran</li>
+              <li><strong>ver:</strong> veía, veías, veía, veíamos, veíais, veían</li>
+            </ul>
+          </div>
+
+          <div class="searchable-item p-3 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50">
+            <h3 class="font-bold text-purple-900 dark:text-purple-200 mb-1">Kluczowe w Indefinido</h3>
+            <ul class="text-xs space-y-1">
+              <li><strong>ir i ser</strong> mają identyczne formy: <span class="font-mono">fui, fuiste, fue, fuimos, fuisteis, fueron</span>.</li>
+              <li>Czasowniki <strong>-ir</strong> z obocznością zmieniają samogłoskę w 3. os. l.poj. i l.mn. (<strong>e → i</strong> lub <strong>o → u</strong>): <span class="font-mono">pedir → pidió, pidieron</span>; <span class="font-mono">dormir → durmió, durmieron</span>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. TRYB ROZKAZUJĄCY (IMPERATIVO)                                    -->
+    <!-- =================================================================== -->
+    <section data-section="imperativo" class="topic-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button type="button" class="section-header w-full flex items-center justify-between px-4 py-3 bg-rose-50/80 dark:bg-rose-950/40 border-b border-rose-100 dark:border-rose-900/50 text-left">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-mono font-bold text-xs">2</span>
+          <h2 class="font-extrabold text-rose-950 dark:text-rose-200 text-sm sm:text-base">
+            Tryb rozkazujący (Imperativo afirmativo i negativo)
+          </h2>
+        </div>
+        <span class="chevron text-rose-600 dark:text-rose-300 font-bold text-xs transition-transform">▼</span>
+      </button>
+
+      <div class="section-body p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Twierdzący -->
+        <div class="searchable-item p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/50 space-y-2">
+          <h3 class="font-extrabold text-emerald-900 dark:text-emerald-200">Imperativo afirmativo (twierdzący)</h3>
+          <ul class="space-y-1.5">
+            <li>
+              <strong>tú:</strong> zazwyczaj 3. osoba l.poj. <em>Presente de Indicativo</em> (<span class="font-mono">hablar → habla, comer → come, escribir → escribe</span>).
+              <div class="mt-1 p-2 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-emerald-200 dark:border-emerald-800/60">
+                <span class="font-bold text-rose-600 dark:text-rose-400">8 wyjątków (tú):</span>
+                <span class="font-mono text-xs">
+                  decir → <strong>di</strong> · hacer → <strong>haz</strong> · ir → <strong>ve</strong> · poner → <strong>pon</strong> · salir → <strong>sal</strong> · ser → <strong>sé</strong> · tener → <strong>ten</strong> · venir → <strong>ven</strong>
+                </span>
+              </div>
+            </li>
+            <li><strong>vosotros / vosotras:</strong> zamieniamy końcówkę <span class="font-mono">-r</span> bezokolicznika na <span class="font-mono">-d</span> (<span class="font-mono">hablad, comed, escribid</span>).</li>
+            <li><strong>usted / ustedes / nosotros:</strong> bierzemy formy z <em>Presente de Subjuntivo</em> (<span class="font-mono">hable, hablen, hablemos</span>).</li>
+          </ul>
+        </div>
+
+        <!-- Przeczący + Zaimki -->
+        <div class="space-y-2.5">
+          <div class="searchable-item p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/50">
+            <h3 class="font-extrabold text-rose-900 dark:text-rose-200 mb-1">Imperativo negativo (przeczący)</h3>
+            <p>
+              Dla <strong>wszystkich osób</strong> (<em>no tú, no usted, no nosotros, no vosotros, no ustedes</em>):<br>
+              <span class="font-mono font-bold text-rose-700 dark:text-rose-300">no + forma z Presente de Subjuntivo</span><br>
+              <span class="font-mono text-xs text-slate-600 dark:text-slate-300">Przykłady: no hables, no comas, no escribas, no vayas</span>
+            </p>
+          </div>
+
+          <div class="searchable-item p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50">
+            <h3 class="font-extrabold text-amber-900 dark:text-amber-200 mb-1">Miejsce zaimków z imperativo</h3>
+            <ul class="space-y-1">
+              <li><strong>Twierdzenie:</strong> łączymy na końcu czasownika w <strong>jeden wyraz</strong> (<span class="font-mono">dímelo, siéntate, hazlo, recíclalo, llévalos</span>).</li>
+              <li><strong>Przeczenie:</strong> stawiamy <strong>przed czasownikiem</strong> (<span class="font-mono">no me lo digas, no te sientes, no lo hagas</span>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. PRESENTE DE SUBJUNTIVO                                           -->
+    <!-- =================================================================== -->
+    <section data-section="subjuntivo" class="topic-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button type="button" class="section-header w-full flex items-center justify-between px-4 py-3 bg-amber-50/80 dark:bg-amber-950/40 border-b border-amber-100 dark:border-amber-900/50 text-left">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-600 text-white font-mono font-bold text-xs">3</span>
+          <h2 class="font-extrabold text-amber-950 dark:text-amber-200 text-sm sm:text-base">
+            Presente de Subjuntivo – tworzenie, wyjątki i użycie
+          </h2>
+        </div>
+        <span class="chevron text-amber-600 dark:text-amber-300 font-bold text-xs transition-transform">▼</span>
+      </button>
+
+      <div class="section-body p-3 sm:p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Tworzenie -->
+          <div class="searchable-item p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <h3 class="font-extrabold text-amber-800 dark:text-amber-300">Jak tworzymy? (2 kroki)</h3>
+            <p>1. Bierzemy <strong>1. osobę l.poj. (yo) czasu Presente de Indicativo</strong> i odrzucamy <span class="font-mono">-o</span> (<span class="font-mono">hablo → habl-, tengo → teng-, conozco → conozc-</span>).</p>
+            <p>2. Dodajemy <strong>końcówki „na krzyż”</strong>:</p>
+            <div class="font-mono text-xs bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700 space-y-0.5">
+              <div><strong>-ar:</strong> -e, -es, -e, -emos, -éis, -en</div>
+              <div><strong>-er / -ir:</strong> -a, -as, -a, -amos, -áis, -an</div>
+            </div>
+          </div>
+
+          <!-- Nieregularności i ortografia -->
+          <div class="searchable-item p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <h3 class="font-extrabold text-amber-800 dark:text-amber-300">Wyjątki i zmiany</h3>
+            <ul class="space-y-1">
+              <li><strong>6 całkowicie nieregularnych:</strong> <span class="font-mono">ser (sea...), estar (esté...), ir (vaya...), saber (sepa...), haber (haya...), dar (dé...)</span>.</li>
+              <li><strong>Czasowniki -ir z obocznością:</strong> zmiana w rdzeniu zachodzi również w <em>nosotros</em> i <em>vosotros</em> (<span class="font-mono">pedir → pidamos, pidáis; dormir → durmamos, durmáis</span>).</li>
+              <li><strong>Ortografia (zachowanie brzmienia):</strong> <span class="font-mono">buscar → busque, llegar → llegue, empezar → empiece</span>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Kiedy używamy -->
+        <div class="searchable-item p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50">
+          <h3 class="font-extrabold text-amber-950 dark:text-amber-200 mb-1">Kiedy używamy Presente de Subjuntivo?</h3>
+          <ul class="space-y-1">
+            <li><strong>Polecenia, prośby, rady i nakazy:</strong> <span class="font-mono">Te aconsejo que recicles. · Es importante que ahorremos agua. · Quiero que cierres el grifo.</span></li>
+            <li><strong>Oceny i wyrażenia bezosobowe (brak faktu/pewności):</strong> <span class="font-mono">Es necesario que... · Es mejor que... · Puede que...</span></li>
+            <li><strong>Po <em>cuando</em> (gdy mówimy o przyszłości, która jeszcze nie nastąpiła):</strong> <span class="font-mono">Cuando termine la clase...</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. SŁOWNICTWO ZAD. 1 / STR. 168                                     -->
+    <!-- =================================================================== -->
+    <section data-section="vocab168" class="topic-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button type="button" class="section-header w-full flex items-center justify-between px-4 py-3 bg-teal-50/80 dark:bg-teal-950/40 border-b border-teal-100 dark:border-teal-900/50 text-left">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-teal-600 text-white font-mono font-bold text-xs">4</span>
+          <h2 class="font-extrabold text-teal-950 dark:text-teal-200 text-sm sm:text-base">
+            Słownictwo – zad. 1 / str. 168 (Palabras)
+          </h2>
+        </div>
+        <span class="chevron text-teal-600 dark:text-teal-300 font-bold text-xs transition-transform">▼</span>
+      </button>
+
+      <div class="section-body p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <!-- Środowisko i klimat -->
+        <div class="searchable-item p-3 rounded-xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900/50">
+          <h3 class="font-bold text-teal-900 dark:text-teal-200 mb-1.5">Środowisko i klimat</h3>
+          <ul class="space-y-1">
+            <li><strong class="font-mono text-teal-800 dark:text-teal-300">la polución</strong> – zanieczyszczenie</li>
+            <li><strong class="font-mono text-teal-800 dark:text-teal-300">la basura</strong> – śmieci / odpady</li>
+            <li><strong class="font-mono text-teal-800 dark:text-teal-300">el océano</strong> – ocean</li>
+            <li><strong class="font-mono text-teal-800 dark:text-teal-300">el verano</strong> – lato</li>
+            <li><strong class="font-mono text-teal-800 dark:text-teal-300">la primavera</strong> – wiosna</li>
+          </ul>
+        </div>
+
+        <!-- Nowe technologie -->
+        <div class="searchable-item p-3 rounded-xl bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-100 dark:border-cyan-900/50">
+          <h3 class="font-bold text-cyan-900 dark:text-cyan-200 mb-1.5">Nowe technologie (Internet)</h3>
+          <ul class="space-y-1">
+            <li><strong class="font-mono text-cyan-800 dark:text-cyan-300">el invento</strong> – wynalazek</li>
+            <li><strong class="font-mono text-cyan-800 dark:text-cyan-300">la red social</strong> – sieć społecznościowa</li>
+            <li><strong class="font-mono text-cyan-800 dark:text-cyan-300">el buscador</strong> – wyszukiwarka</li>
+            <li><strong class="font-mono text-cyan-800 dark:text-cyan-300">el tuit</strong> – wpis / wiadomość na Twitterze (X)</li>
+          </ul>
+        </div>
+
+        <!-- Historia / czas -->
+        <div class="searchable-item p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <h3 class="font-bold text-slate-900 dark:text-slate-200 mb-1.5">Historia / czas</h3>
+          <ul class="space-y-1">
+            <li><strong class="font-mono text-slate-800 dark:text-slate-300">el siglo</strong> – wiek (100 lat)</li>
+          </ul>
+          <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+            Kategorie z zad. 1.1: <em>Internet, Clima, Naturaleza y medioambiente, Historia</em>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. SŁOWNICTWO ZAD. 3.2 / STR. 174                                   -->
+    <!-- =================================================================== -->
+    <section data-section="vocab174" class="topic-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button type="button" class="section-header w-full flex items-center justify-between px-4 py-3 bg-sky-50/80 dark:bg-sky-950/40 border-b border-sky-100 dark:border-sky-900/50 text-left">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-mono font-bold text-xs">5</span>
+          <h2 class="font-extrabold text-sky-950 dark:text-sky-200 text-sm sm:text-base">
+            Słownictwo – zad. 3.2 / str. 174 (przedmioty w podróży i na co dzień)
+          </h2>
+        </div>
+        <span class="chevron text-sky-600 dark:text-sky-300 font-bold text-xs transition-transform">▼</span>
+      </button>
+
+      <div class="section-body p-3 sm:p-4 space-y-3">
+        <!-- Kompaktowa siatka 19 słówek -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la mochila</span>
+            <span class="text-slate-600 dark:text-slate-300">plecak</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la cámara de fotos</span>
+            <span class="text-slate-600 dark:text-slate-300">aparat fotograficzny</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">el pasaporte</span>
+            <span class="text-slate-600 dark:text-slate-300">paszport</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">el portátil</span>
+            <span class="text-slate-600 dark:text-slate-300">laptop</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la gorra</span>
+            <span class="text-slate-600 dark:text-slate-300">czapka z daszkiem</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">el bañador</span>
+            <span class="text-slate-600 dark:text-slate-300">strój kąpielowy</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la impresora</span>
+            <span class="text-slate-600 dark:text-slate-300">drukarka</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">los billetes</span>
+            <span class="text-slate-600 dark:text-slate-300">bilety</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la bañera</span>
+            <span class="text-slate-600 dark:text-slate-300">wanna</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la nevera</span>
+            <span class="text-slate-600 dark:text-slate-300">lodówka</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la camiseta</span>
+            <span class="text-slate-600 dark:text-slate-300">koszulka / t-shirt</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">las zapatillas</span>
+            <span class="text-slate-600 dark:text-slate-300">buty sportowe / trampki</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">el vestido</span>
+            <span class="text-slate-600 dark:text-slate-300">sukienka</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">las gafas de sol</span>
+            <span class="text-slate-600 dark:text-slate-300">okulary przeciwsłoneczne</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la bicicleta</span>
+            <span class="text-slate-600 dark:text-slate-300">rower</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">los vaqueros</span>
+            <span class="text-slate-600 dark:text-slate-300">dżinsy</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la crema solar</span>
+            <span class="text-slate-600 dark:text-slate-300">krem z filtrem / do opalania</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">el móvil</span>
+            <span class="text-slate-600 dark:text-slate-300">telefon komórkowy</span>
+          </div>
+          <div class="searchable-item flex justify-between items-center px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-mono font-semibold text-sky-800 dark:text-sky-300">la aspiradora</span>
+            <span class="text-slate-600 dark:text-slate-300">odkurzacz</span>
+          </div>
+        </div>
+
+        <!-- Zwroty do uzasadniania wyboru -->
+        <div class="searchable-item p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-900/50">
+          <h3 class="font-bold text-sky-900 dark:text-sky-200 mb-1">Zwroty do uzasadniania wyboru (Argumenta tus respuestas)</h3>
+          <ul class="space-y-1">
+            <li><strong class="font-mono">Creo que llevó... porque...</strong> – Myślę, że zabrał/a..., ponieważ...</li>
+            <li><strong class="font-mono">Es imprescindible llevar... si...</strong> – Koniecznie trzeba zabrać..., jeśli...</li>
+            <li><strong class="font-mono">No creo que llevara... porque...</strong> – Nie sądzę, żeby zabrał/a..., ponieważ...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. DAWANIE RAD JAK DBAĆ O ŚRODOWISKO (ZAD. 5 / STR. 175)            -->
+    <!-- =================================================================== -->
+    <section data-section="medioambiente" class="topic-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <button type="button" class="section-header w-full flex items-center justify-between px-4 py-3 bg-emerald-50/80 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/50 text-left">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono font-bold text-xs">6</span>
+          <h2 class="font-extrabold text-emerald-950 dark:text-emerald-200 text-sm sm:text-base">
+            Dawanie rad, jak dbać o środowisko (jak w zad. 5 / str. 175)
+          </h2>
+        </div>
+        <span class="chevron text-emerald-600 dark:text-emerald-300 font-bold text-xs transition-transform">▼</span>
+      </button>
+
+      <div class="section-body p-3 sm:p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Imperativo afirmativo -->
+          <div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50">
+            <h3 class="font-extrabold text-emerald-900 dark:text-emerald-200 mb-2">Twierdzenia (imperativo afirmativo – tú)</h3>
+            <ul class="space-y-1.5">
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">Aprovecha</span> al máximo la luz natural, así ahorras energía.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Wykorzystuj maksymalnie światło dzienne, w ten sposób oszczędzasz energię.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">Elige</span> bolsas de papel, las de plástico son muy contaminantes.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Wybieraj torby papierowe, plastikowe bardzo zanieczyszczają środowisko.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">Usa</span> el papel por las dos caras y luego <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">recíclalo</span>.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Używaj papieru dwustronnie, a potem go poddaj recyklingowi.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">Muévete</span> en bicicleta o transporte público en vez de coger el coche.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Poruszaj się rowerem lub komunikacją miejską zamiast brać samochód.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">Come</span> alimentos de temporada y de la zona donde vives.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Jedz żywność sezonową i lokalną z okolicy, w której mieszkasz.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Imperativo negativo -->
+          <div class="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200/70 dark:border-rose-900/50">
+            <h3 class="font-extrabold text-rose-900 dark:text-rose-200 mb-2">Przeczenia (imperativo negativo – tú)</h3>
+            <ul class="space-y-1.5">
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-rose-700 dark:text-rose-300">No dejes</span> conectados los aparatos eléctricos al salir de casa.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Nie zostawiaj podłączonych urządzeń elektrycznych, wychodząc z domu.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-rose-700 dark:text-rose-300">No tires</span> a la basura algo que puedes reciclar.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Nie wyrzucaj do śmieci czegoś, co możesz poddać recyklingowi.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-rose-700 dark:text-rose-300">No compres</span> tantos productos de limpieza. Puedes limpiar con vinagre, limón y jabón.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Nie kupuj tylu środków czystości. Możesz sprzątać octem, cytryną i mydłem.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-rose-700 dark:text-rose-300">No pongas</span> la calefacción por encima de 21 grados.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Nie ustawiaj ogrzewania powyżej 21 stopni.</span>
+              </li>
+              <li class="searchable-item">
+                <span class="font-mono font-semibold text-rose-700 dark:text-rose-300">No tires</span> los medicamentos caducados a la basura; <span class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">llévalos</span> a la farmacia.
+                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Nie wyrzucaj przeterminowanych leków do śmieci; zanieś je do apteki.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Rady z Presente de Subjuntivo -->
+        <div class="searchable-item p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50">
+          <h3 class="font-extrabold text-amber-950 dark:text-amber-200 mb-1">Alternatywnie: rady z Presente de Subjuntivo</h3>
+          <ul class="space-y-1">
+            <li><span class="font-mono font-semibold">Es importante que <strong>reciclemos</strong> más.</span> – Ważne jest, abyśmy więcej poddawali recyklingowi.</li>
+            <li><span class="font-mono font-semibold">Te aconsejo que <strong>no uses</strong> bolsas de plástico.</span> – Radzę ci, żebyś nie używał/a plastikowych toreb.</li>
+            <li><span class="font-mono font-semibold">Es necesario que <strong>ahorremos</strong> agua y energía.</span> – Konieczne jest, abyśmy oszczędzali wodę i energię.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const compactToggle = document.getElementById('compactToggle');
+      const toggleAllBtn = document.getElementById('toggleAllBtn');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const matchCounter = document.getElementById('matchCounter');
+      const emptyState = document.getElementById('emptyState');
+      const contentContainer = document.getElementById('contentContainer');
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const topicCards = document.querySelectorAll('.topic-card');
+
+      let activeFilter = 'all';
+      let isCompact = false;
+      let allCollapsed = false;
+
+      // 1. Tryb ciemny (automatyczne wykrywanie lub zapis w localStorage)
+      function applyTheme(dark) {
+        if (dark) {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = '☀️';
+        } else {
+          htmlEl.classList.remove('dark');
+          themeIcon.textContent = '🌙';
+        }
+      }
+
+      const savedTheme = localStorage.getItem('es_cheat_theme');
+      if (savedTheme) {
+        applyTheme(savedTheme === 'dark');
+      } else {
+        applyTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const nextDark = !htmlEl.classList.contains('dark');
+        applyTheme(nextDark);
+        try {
+          localStorage.setItem('es_cheat_theme', nextDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+
+      // 2. Tryb ultra-kompaktowy (mniejszy tekst i mniejsze odstępy na telefon)
+      compactToggle.addEventListener('click', () => {
+        isCompact = !isCompact;
+        if (isCompact) {
+          contentContainer.classList.remove('text-xs', 'sm:text-sm', 'space-y-3.5', 'py-4');
+          contentContainer.classList.add('text-[11px]', 'leading-snug', 'space-y-2', 'py-2');
+          compactToggle.classList.add('bg-amber-500', 'text-white', 'border-amber-500');
+          compactToggle.classList.remove('bg-slate-50', 'dark:bg-slate-800');
+        } else {
+          contentContainer.classList.add('text-xs', 'sm:text-sm', 'space-y-3.5', 'py-4');
+          contentContainer.classList.remove('text-[11px]', 'leading-snug', 'space-y-2', 'py-2');
+          compactToggle.classList.remove('bg-amber-500', 'text-white', 'border-amber-500');
+          compactToggle.classList.add('bg-slate-50', 'dark:bg-slate-800');
+        }
+      });
+
+      // 3. Zwijanie pojedynczych sekcji
+      document.querySelectorAll('.section-header').forEach((header) => {
+        header.addEventListener('click', () => {
+          const card = header.closest('.topic-card');
+          const body = card.querySelector('.section-body');
+          const chevron = header.querySelector('.chevron');
+          const hidden = body.classList.toggle('hidden');
+          chevron.style.transform = hidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+        });
+      });
+
+      // 4. Zwijanie / rozwijanie wszystkich sekcji naraz
+      toggleAllBtn.addEventListener('click', () => {
+        allCollapsed = !allCollapsed;
+        topicCards.forEach((card) => {
+          const body = card.querySelector('.section-body');
+          const chevron = card.querySelector('.chevron');
+          if (allCollapsed) {
+            body.classList.add('hidden');
+            chevron.style.transform = 'rotate(-90deg)';
+          } else {
+            body.classList.remove('hidden');
+            chevron.style.transform = 'rotate(0deg)';
+          }
+        });
+        toggleAllBtn.textContent = allCollapsed ? 'Rozwiń wszystko' : 'Zwiń wszystko';
+      });
+
+      // 5. Filtrowanie po działach
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.getAttribute('data-filter');
+          filterPills.forEach((p) => {
+            p.classList.remove('bg-amber-500', 'text-white', 'shadow-sm');
+            p.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+          });
+          pill.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+          pill.classList.add('bg-amber-500', 'text-white', 'shadow-sm');
+          applySearchAndFilter();
+        });
+      });
+
+      // Usuwanie polskich i hiszpańskich znaków diakrytycznych do wygodnego wyszukiwania
+      function normalizeText(str) {
+        return str
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/ł/g, 'l');
+      }
+
+      // Przywracanie czystego HTML przed ponownym podświetleniem
+      const searchableItems = document.querySelectorAll('.searchable-item');
+      searchableItems.forEach((el) => {
+        el.dataset.origHtml = el.innerHTML;
+      });
+
+      function highlightTextNodes(rootEl, rawQuery) {
+        if (!rawQuery) return;
+        const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escaped})`, 'gi');
+        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue.trim().length > 0 && regex.test(node.nodeValue)) {
+            textNodes.push(node);
+          }
+        }
+        textNodes.forEach((tNode) => {
+          const span = document.createElement('span');
+          span.innerHTML = tNode.nodeValue.replace(regex, '<mark class="search-hl">$1</mark>');
+          tNode.parentNode.replaceChild(span, tNode);
+        });
+      }
+
+      // 6. Główna funkcja wyszukiwania i filtrowania
+      function applySearchAndFilter() {
+        const rawQuery = searchInput.value.trim();
+        const normQuery = normalizeText(rawQuery);
+
+        clearSearchBtn.classList.toggle('hidden', rawQuery.length === 0);
+
+        let visibleSections = 0;
+        let matchedBlocks = 0;
+
+        topicCards.forEach((card) => {
+          const sectionKey = card.getAttribute('data-section');
+          const matchesCategory = activeFilter === 'all' || activeFilter === sectionKey;
+
+          if (!matchesCategory) {
+            card.classList.add('hidden');
+            return;
+          }
+
+          const items = card.querySelectorAll('.searchable-item');
+          let sectionHasMatch = false;
+
+          items.forEach((item) => {
+            item.innerHTML = item.dataset.origHtml;
+            if (!normQuery) {
+              item.classList.remove('hidden');
+              sectionHasMatch = true;
+            } else {
+              const itemNorm = normalizeText(item.textContent);
+              if (itemNorm.includes(normQuery)) {
+                item.classList.remove('hidden');
+                highlightTextNodes(item, rawQuery);
+                sectionHasMatch = true;
+                matchedBlocks++;
+              } else {
+                item.classList.add('hidden');
+              }
+            }
+          });
+
+          // Jeśli fraza pasuje do samego nagłówka sekcji, pokaż całą sekcję
+          const headerText = normalizeText(card.querySelector('.section-header').textContent);
+          if (normQuery && headerText.includes(normQuery)) {
+            sectionHasMatch = true;
+            items.forEach((item) => item.classList.remove('hidden'));
+          }
+
+          if (sectionHasMatch) {
+            card.classList.remove('hidden');
+            visibleSections++;
+            if (normQuery) {
+              const body = card.querySelector('.section-body');
+              const chevron = card.querySelector('.chevron');
+              body.classList.remove('hidden');
+              chevron.style.transform = 'rotate(0deg)';
+            }
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        emptyState.classList.toggle('hidden', visibleSections > 0);
+
+        if (normQuery) {
+          matchCounter.textContent = `Trafienia: ${matchedBlocks}`;
+          matchCounter.classList.remove('hidden');
+        } else {
+          matchCounter.classList.add('hidden');
+        }
+      }
+
+      searchInput.addEventListener('input', applySearchAndFilter);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        applySearchAndFilter();
+        searchInput.focus();
+      });
+
+      // Skrót klawiszowy "/" lub Ctrl+K przenosi od razu do wyszukiwarki
+      document.addEventListener('keydown', (e) => {
+        if ((e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
